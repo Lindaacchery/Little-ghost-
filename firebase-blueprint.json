@@ -1,0 +1,229 @@
+{
+  "entities": {
+    "ShopProfile": {
+      "title": "ShopProfile",
+      "description": "Player's boutique progress, currency, merge board state, store customization slots, and helper upgrades.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this store profile."
+        },
+        "storeName": {
+          "type": "string",
+          "description": "Custom store display name (3 to 30 characters)."
+        },
+        "themeId": {
+          "type": "string",
+          "enum": ["strawberry_cream", "matcha_garden", "lavender_cloud", "caramel_bakery"],
+          "description": "Currently equipped boutique color and atmosphere theme."
+        },
+        "coins": {
+          "type": "integer",
+          "description": "Soft currency earned from serving customers and recycling items."
+        },
+        "gems": {
+          "type": "integer",
+          "description": "Premium star gems earned from leveling up and milestones."
+        },
+        "charmScore": {
+          "type": "integer",
+          "description": "Total boutique charm rating calculated from placed furniture and helpers."
+        },
+        "storeLevel": {
+          "type": "integer",
+          "description": "Current store progression level."
+        },
+        "storeXp": {
+          "type": "integer",
+          "description": "Current experience points toward next store level."
+        },
+        "energy": {
+          "type": "integer",
+          "description": "Current crafting energy (0 to 100) used by merge generators."
+        },
+        "ordersCompleted": {
+          "type": "integer",
+          "description": "Total customer orders served."
+        },
+        "boardCells": {
+          "type": "array",
+          "description": "Fixed 30-tile merge board encoded as item tokens such as EMPTY or PATISSERIE:2."
+        },
+        "unlockedThemes": {
+          "type": "array",
+          "description": "List of unlocked store theme IDs."
+        },
+        "unlockedDecorIds": {
+          "type": "array",
+          "description": "List of unlocked furniture and decor item IDs."
+        },
+        "slotCounter": {
+          "type": "string",
+          "description": "Equipped decor ID for the checkout counter slot."
+        },
+        "slotShelf": {
+          "type": "string",
+          "description": "Equipped decor ID for the display shelf slot."
+        },
+        "slotSeating": {
+          "type": "string",
+          "description": "Equipped decor ID for the cafe seating slot."
+        },
+        "slotWindow": {
+          "type": "string",
+          "description": "Equipped decor ID for the storefront window slot."
+        },
+        "slotPlush": {
+          "type": "string",
+          "description": "Equipped decor ID for the plushie corner slot."
+        },
+        "slotLighting": {
+          "type": "string",
+          "description": "Equipped decor ID for the ceiling lighting slot."
+        },
+        "mochiLevel": {
+          "type": "integer",
+          "description": "Level of Mochi Bunny helper (1 to 10)."
+        },
+        "matchaLevel": {
+          "type": "integer",
+          "description": "Level of Matcha Bear helper (0 if not hired, 1 to 10 when hired)."
+        },
+        "berryLevel": {
+          "type": "integer",
+          "description": "Level of Berry Kitty helper (0 if not hired, 1 to 10 when hired)."
+        },
+        "mochiAccessory": {
+          "type": "string",
+          "description": "Equipped accessory ID for Mochi Bunny."
+        },
+        "matchaAccessory": {
+          "type": "string",
+          "description": "Equipped accessory ID for Matcha Bear."
+        },
+        "berryAccessory": {
+          "type": "string",
+          "description": "Equipped accessory ID for Berry Kitty."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written on profile creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated on every profile write (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "storeName",
+        "themeId",
+        "coins",
+        "gems",
+        "charmScore",
+        "storeLevel",
+        "storeXp",
+        "energy",
+        "ordersCompleted",
+        "boardCells",
+        "unlockedThemes",
+        "unlockedDecorIds",
+        "slotCounter",
+        "slotShelf",
+        "slotSeating",
+        "slotWindow",
+        "slotPlush",
+        "slotLighting",
+        "mochiLevel",
+        "matchaLevel",
+        "berryLevel",
+        "mochiAccessory",
+        "matchaAccessory",
+        "berryAccessory",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StoreOrder": {
+      "title": "StoreOrder",
+      "description": "Customer order displayed in the boutique queue requesting a specific merged item.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this order."
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Cute customer character name."
+        },
+        "customerSpecies": {
+          "type": "string",
+          "enum": ["BUNNY", "BEAR", "KITTY", "PUPPY", "DUCKLING", "FOX"],
+          "description": "Customer character archetype."
+        },
+        "itemChain": {
+          "type": "string",
+          "enum": ["PATISSERIE", "TEA", "GIFT"],
+          "description": "Requested merge item chain."
+        },
+        "itemTier": {
+          "type": "integer",
+          "description": "Requested merge item tier (1 to 5)."
+        },
+        "rewardCoins": {
+          "type": "integer",
+          "description": "Coin reward paid upon serving the order."
+        },
+        "rewardXp": {
+          "type": "integer",
+          "description": "Store XP reward granted upon serving the order."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ACTIVE", "COMPLETED", "DISMISSED"],
+          "description": "Order lifecycle status; COMPLETED and DISMISSED are terminal."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written on order creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated on order status transition (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "customerName",
+        "customerSpecies",
+        "itemChain",
+        "itemTier",
+        "rewardCoins",
+        "rewardXp",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/ShopProfile"
+      },
+      "description": "Per-user Mochi Store profile, merge board state, and customization configuration."
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/StoreOrder"
+      },
+      "description": "User-scoped customer orders for the boutique queue."
+    }
+  }
+}

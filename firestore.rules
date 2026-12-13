@@ -1,0 +1,161 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all reads/writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidStoreProfile(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.storeName is string &&
+             data.storeName.size() >= 3 &&
+             data.storeName.size() <= 30 &&
+             data.themeId in ['strawberry_cream', 'matcha_garden', 'lavender_cloud', 'caramel_bakery'] &&
+             data.coins is int && data.coins >= 0 && data.coins <= 9999999 &&
+             data.gems is int && data.gems >= 0 && data.gems <= 999999 &&
+             data.charmScore is int && data.charmScore >= 0 && data.charmScore <= 999999 &&
+             data.storeLevel is int && data.storeLevel >= 1 && data.storeLevel <= 99 &&
+             data.storeXp is int && data.storeXp >= 0 && data.storeXp <= 999999 &&
+             data.energy is int && data.energy >= 0 && data.energy <= 100 &&
+             data.ordersCompleted is int && data.ordersCompleted >= 0 && data.ordersCompleted <= 999999 &&
+             data.boardCells is list && data.boardCells.size() == 30 && data.boardCells[0] is string &&
+             data.unlockedThemes is list && data.unlockedThemes.size() >= 1 && data.unlockedThemes.size() <= 10 && data.unlockedThemes[0] is string &&
+             data.unlockedDecorIds is list && data.unlockedDecorIds.size() >= 1 && data.unlockedDecorIds.size() <= 40 && data.unlockedDecorIds[0] is string &&
+             data.slotCounter is string && data.slotCounter.size() >= 1 && data.slotCounter.size() <= 50 &&
+             data.slotShelf is string && data.slotShelf.size() >= 1 && data.slotShelf.size() <= 50 &&
+             data.slotSeating is string && data.slotSeating.size() >= 1 && data.slotSeating.size() <= 50 &&
+             data.slotWindow is string && data.slotWindow.size() >= 1 && data.slotWindow.size() <= 50 &&
+             data.slotPlush is string && data.slotPlush.size() >= 1 && data.slotPlush.size() <= 50 &&
+             data.slotLighting is string && data.slotLighting.size() >= 1 && data.slotLighting.size() <= 50 &&
+             data.mochiLevel is int && data.mochiLevel >= 1 && data.mochiLevel <= 10 &&
+             data.matchaLevel is int && data.matchaLevel >= 0 && data.matchaLevel <= 10 &&
+             data.berryLevel is int && data.berryLevel >= 0 && data.berryLevel <= 10 &&
+             data.mochiAccessory is string && data.mochiAccessory.size() >= 1 && data.mochiAccessory.size() <= 40 &&
+             data.matchaAccessory is string && data.matchaAccessory.size() >= 1 && data.matchaAccessory.size() <= 40 &&
+             data.berryAccessory is string && data.berryAccessory.size() >= 1 && data.berryAccessory.size() <= 40;
+    }
+
+    function isValidStoreOrder(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.customerName is string &&
+             data.customerName.size() >= 2 &&
+             data.customerName.size() <= 30 &&
+             data.customerSpecies in ['BUNNY', 'BEAR', 'KITTY', 'PUPPY', 'DUCKLING', 'FOX'] &&
+             data.itemChain in ['PATISSERIE', 'TEA', 'GIFT'] &&
+             data.itemTier is int && data.itemTier >= 1 && data.itemTier <= 5 &&
+             data.rewardCoins is int && data.rewardCoins >= 5 && data.rewardCoins <= 5000 &&
+             data.rewardXp is int && data.rewardXp >= 5 && data.rewardXp <= 1000 &&
+             data.status in ['ACTIVE', 'COMPLETED', 'DISMISSED'];
+    }
+
+    match /users/{userId} {
+      allow get, list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'storeName', 'themeId', 'coins', 'gems', 'charmScore',
+                         'storeLevel', 'storeXp', 'energy', 'ordersCompleted', 'boardCells',
+                         'unlockedThemes', 'unlockedDecorIds', 'slotCounter', 'slotShelf',
+                         'slotSeating', 'slotWindow', 'slotPlush', 'slotLighting',
+                         'mochiLevel', 'matchaLevel', 'berryLevel', 'mochiAccessory',
+                         'matchaAccessory', 'berryAccessory', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'storeName', 'themeId', 'coins', 'gems', 'charmScore',
+                         'storeLevel', 'storeXp', 'energy', 'ordersCompleted', 'boardCells',
+                         'unlockedThemes', 'unlockedDecorIds', 'slotCounter', 'slotShelf',
+                         'slotSeating', 'slotWindow', 'slotPlush', 'slotLighting',
+                         'mochiLevel', 'matchaLevel', 'berryLevel', 'mochiAccessory',
+                         'matchaAccessory', 'berryAccessory', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidStoreProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidStoreProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'storeName', 'themeId', 'coins', 'gems', 'charmScore',
+                         'storeLevel', 'storeXp', 'energy', 'ordersCompleted', 'boardCells',
+                         'unlockedThemes', 'unlockedDecorIds', 'slotCounter', 'slotShelf',
+                         'slotSeating', 'slotWindow', 'slotPlush', 'slotLighting',
+                         'mochiLevel', 'matchaLevel', 'berryLevel', 'mochiAccessory',
+                         'matchaAccessory', 'berryAccessory', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /orders/{orderId} {
+        allow get: if isOwner(userId) && isValidId(orderId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(orderId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'customerName', 'customerSpecies', 'itemChain',
+                           'itemTier', 'rewardCoins', 'rewardXp', 'status',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'customerName', 'customerSpecies', 'itemChain',
+                           'itemTier', 'rewardCoins', 'rewardXp', 'status',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().status == 'ACTIVE' &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         isValidStoreOrder(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(orderId) &&
+                         isValidStoreOrder(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         existing().status == 'ACTIVE' &&
+                         incoming().status in ['COMPLETED', 'DISMISSED'] &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(orderId);
+      }
+    }
+  }
+}

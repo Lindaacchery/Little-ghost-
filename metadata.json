@@ -1,0 +1,6 @@
+{
+  "name": "Mochi Store",
+  "description": "A cozy pastel boutique management and customization game featuring merge crafting, cute customer orders, adorable helpers, and room decorating.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

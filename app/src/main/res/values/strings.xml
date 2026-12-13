@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Mochi Store</string>
+    <string name="auth_welcome_title">Welcome to Mochi Store</string>
+    <string name="auth_welcome_subtitle">Craft sweet treats, serve adorable regulars, and decorate your dream pastel boutique with cloud save.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="nav_store">Boutique</string>
+    <string name="nav_craft">Craft</string>
+    <string name="nav_customize">Decorate</string>
+    <string name="nav_helpers">Helpers</string>
+</resources>
